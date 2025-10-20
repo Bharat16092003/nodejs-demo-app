@@ -1,0 +1,30 @@
+# Workflow name
+name: CI/CD Pipeline for Node.js Docker App
+
+# Trigger workflow when code is pushed to main branch
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  docker-build-and-push:
+    # Run on latest Ubuntu runner
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout the repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Log in to DockerHub using GitHub Secrets
+      - name: Log in to DockerHub
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+      # Step 3: Build Docker image
+      - name: Build Docker image
+        run: docker build -t ${{ secrets.DOCKER_USERNAME }}/nodejs-demo-app .
+
+      # Step 4: Push Docker image to DockerHub
+      - name: Push Docker image
+        run: docker push ${{ secrets.DOCKER_USERNAME }}/nodejs-demo-app
+
